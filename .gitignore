@@ -9,3 +9,4 @@ springboot.env
 ecommerce_backup.sql
 backend.zip
 certs/
+.DS_Store
