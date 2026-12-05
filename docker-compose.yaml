@@ -1,0 +1,55 @@
+name: ecommerce-docker
+
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
+      - MYSQL_DATABASE=full-stack-ecommerce
+      - MYSQL_USER=ecommerce_user
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD}
+    ports:
+      - "3307:3306"
+    volumes:
+      - ecommerce-mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+  ecommerce-app:
+    build: 
+      context: ./backend/ecommerce
+      dockerfile: Dockerfile
+    image: ecommerce-app:v1
+    container_name: ecommerce-app-container
+    ports:
+      - "8443:8443"
+    env_file:
+      - springboot.env
+    environment:
+      MYSQL_URL: ${MYSQL_URL}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    volumes:
+      - ./certs:/certs:ro
+    depends_on:
+      mysql:
+        condition: service_healthy
+  ecommerce-angular:
+    build:
+      context: ./frontend-angular/ecommerce-angular
+      dockerfile: Dockerfile
+    image: ecommerce-angular:v1
+    container_name: ecommerce-angular-container
+    ports:
+      - "4200:443"
+    volumes:
+      - ./frontend-angular/ecommerce-angular/ssl-localhost:/certs:ro
+    depends_on:
+      - ecommerce-app
+volumes:
+  ecommerce-mysql:
+
+

@@ -4,11 +4,16 @@ import com.project.ecommerce.dto.ProductSearchDto;
 import com.project.ecommerce.entity.Product;
 import com.project.ecommerce.service.ProductService;
 import org.springframework.ai.tool.annotation.Tool;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 @Component
 public class ProductTool {
@@ -26,11 +31,11 @@ public class ProductTool {
 
             Use productName when customers search for a specific product (e.g., "Find Clean Code").
 
-            Both parameters can be provided when the customer specifies a product within a category.
+            Both parameters can be provided when the customer specifies a product within a category. Response contains a maximum of 10 matching products along with the total.
 
             Use this tool for customer-facing product discovery, filtering, and comparison, not internal inventory analysis.
             """)
-    public List<ProductSearchDto> searchProducts(String productName, String categoryName, BigDecimal maxPrice, Boolean inStock){
+    public Map<String, Object> searchProducts(String productName, String categoryName, BigDecimal maxPrice, Boolean inStock){
 
         //TODO use streams
 //        return productResults.stream()
@@ -47,7 +52,17 @@ public class ProductTool {
         System.out.println("Max Price: " + maxPrice);
         System.out.println("In Stock: " + inStock);
         System.out.println("Tool call has been initiated");
-        List<Product> productResults =  this.productService.searchProducts(productName, categoryName, maxPrice, inStock);
+
+        // make sure we are returning top 10 products rather than sending all the products to our model.
+        Pageable pageable = PageRequest.of(
+                0, 10,
+                Sort.by("unitPrice").ascending()
+                        .and(Sort.by("id").ascending())
+        );
+
+        Page<Product> productPage =  this.productService.searchProducts(productName, categoryName, maxPrice, inStock, pageable);
+
+        List<Product> productResults = productPage.getContent();
         // now we need to send the response back to model with the desired data not all data of a product
         List<ProductSearchDto> finalProductResults = new ArrayList<>();
         for(Product product : productResults){
@@ -57,9 +72,17 @@ public class ProductTool {
                     product.getImageUrl(),
                     product.getUnitsInStock()));
         }
-        System.out.println("Total products found "+finalProductResults.size());
-        System.out.println("Sending the tool call response" + finalProductResults.toString());
+        System.out.println("Total matching products: " + productPage.getTotalElements());
 
-        return finalProductResults;
+        System.out.println("Products retrieved from DB: " + productPage.getContent().size());
+
+        System.out.println("Products sent to LLM: " + finalProductResults.size());
+
+        return Map.of(
+                "totalMatches", productPage.getTotalElements(),
+                "returnedCount", finalProductResults.size(),
+                "hasMore", productPage.hasNext(),
+                "products", finalProductResults
+        );
     }
 }

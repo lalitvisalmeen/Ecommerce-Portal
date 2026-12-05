@@ -28,6 +28,6 @@ public interface ProductRepository extends JpaRepository<Product, Integer> {
                                      OR (:inStock = false))
         """
     )
-    List<Product> searchProduct(@Param("productName") String productName,@Param("categoryName") String categoryName,  @Param("maxPrice") BigDecimal maxPrice,
-                                @Param("inStock") Boolean inStock );
+    Page<Product> searchProduct(@Param("productName") String productName,@Param("categoryName") String categoryName,  @Param("maxPrice") BigDecimal maxPrice,
+                                @Param("inStock") Boolean inStock, Pageable pageable );
 }

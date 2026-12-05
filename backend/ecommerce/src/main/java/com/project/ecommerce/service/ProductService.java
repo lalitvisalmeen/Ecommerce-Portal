@@ -18,6 +18,6 @@ public interface ProductService {
 
     Page<Product> searchByProductName(String name, Pageable pageable);
 
-    List<Product> searchProducts(String productName, String categoryName, BigDecimal maxPrice, Boolean inStock);
+    Page<Product> searchProducts(String productName, String categoryName, BigDecimal maxPrice, Boolean inStock, Pageable pageable);
 
 }

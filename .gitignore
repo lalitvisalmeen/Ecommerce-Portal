@@ -1,1 +1,11 @@
 01-starter-files/
+00-starter-files/
+03 - create-orders-sql/
+/backend/ecommerce/src/main/resources/application.properties
+/frontend-angular/ecommerce-angular/ssl-localhost
+/frontend-angular/ecommerce-angular/localhost.conf
+.env
+springboot.env
+ecommerce_backup.sql
+backend.zip
+certs/

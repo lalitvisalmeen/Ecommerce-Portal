@@ -44,8 +44,8 @@ public class ProductServiceImpl implements ProductService{
     }
 
     @Override
-    public List<Product> searchProducts(String productName, String categoryName, BigDecimal maxPrice, Boolean inStock) {
-        return productRepository.searchProduct(productName, categoryName, maxPrice, inStock);
+    public Page<Product> searchProducts(String productName, String categoryName, BigDecimal maxPrice, Boolean inStock, Pageable pageable) {
+        return productRepository.searchProduct(productName, categoryName, maxPrice, inStock, pageable);
     }
 
 

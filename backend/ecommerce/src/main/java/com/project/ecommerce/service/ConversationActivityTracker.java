@@ -15,7 +15,7 @@ public class ConversationActivityTracker {
 
     private final Map<String, Instant> activityMap = new ConcurrentHashMap<>();
 
-    @Value("${chat,nenory.idle-minutes}")
+    @Value("${chat.memory.idle-minutes}")
     private int conversationIdleMinutes;
 
     public void recordActivity(String conversationId){
